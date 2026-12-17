@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment variables (jangan commit secret)
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+*.err
+logs/
+
+# Runtime data / database lokal
+data/*.db
+data/*.db.json
+data/*.sqlite
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
