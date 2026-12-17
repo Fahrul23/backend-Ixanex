@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// Module map: magic number EA -> nama modul
+// ==========================================
+
+model ModuleMap {
+  id        Int      @id @default(autoincrement())
+  magic     Int      @unique
+  name      String   @db.VarChar(100)
+  color     String   @default("#94A3B8") @db.VarChar(20)
+  createdAt DateTime @default(now())
+
+  @@map("module_map")
+}
+
+// Snapshot terakhir per akun (satu baris per alias EA)
+model SnapshotLatest {
+  alias      String   @id @db.VarChar(100)
+  seq        Int
+  receivedAt DateTime
+  payload    Json
+
+  @@map("snapshots_latest")
+}
+
+// Posisi terbuka live (upsert per ticket, replace per alias)
+model PositionLive {
+  ticket     BigInt   @id @db.UnsignedBigInt
+  alias      String   @db.VarChar(100)
+  magic      Int
+  moduleName String   @db.VarChar(100)
+  symbol     String   @db.VarChar(50)
+  type       String   @db.VarChar(10)
+  lot        Decimal  @db.Decimal(10, 2)
+  openTime   DateTime
+  openPrice  Decimal  @db.Decimal(18, 5)
+  priceNow   Decimal  @db.Decimal(18, 5)
+  sl         Decimal  @db.Decimal(18, 5)
+  tp         Decimal  @db.Decimal(18, 5)
+  locked     Boolean  @default(false)
+  profit     Decimal  @db.Decimal(14, 2)
+  swap       Decimal  @db.Decimal(14, 2)
+  commission Decimal  @db.Decimal(14, 2)
+  comment    String?  @db.Text
+  updatedAt  DateTime
+
+  @@index([alias])
+  @@map("positions_live")
+}
+
+// Trade yang sudah ditutup (histori lengkap + enrichment server-side)
+model Trade {
+  positionId   BigInt   @id @db.UnsignedBigInt
+  alias        String   @db.VarChar(100)
+  magic        Int
+  moduleName   String   @db.VarChar(100)
+  symbol       String   @db.VarChar(50)
+  type         String   @db.VarChar(10)
+  lot          Decimal  @db.Decimal(10, 2)
+  openTime     DateTime
+  closeTime    DateTime
+  openPrice    Decimal  @db.Decimal(18, 5)
+  closePrice   Decimal  @db.Decimal(18, 5)
+  slInitial    Decimal  @db.Decimal(18, 5)
+  profit       Decimal  @db.Decimal(14, 2)
+  commission   Decimal  @db.Decimal(14, 2)
+  swap         Decimal  @db.Decimal(14, 2)
+  comment      String?  @db.Text
+  closeReason  String?  @db.VarChar(50)
+  balanceAfter Decimal? @db.Decimal(14, 2)
+  pips         Decimal? @db.Decimal(10, 1)
+  riskPct      Decimal? @db.Decimal(8, 4)
+  rMultiple    Decimal? @db.Decimal(8, 2)
+  session      String?  @db.VarChar(20)
+  createdAt    DateTime @default(now())
+
+  @@index([alias])
+  @@index([alias, closeTime])
+  @@index([alias, symbol])
+  @@map("trades")
+}
+
+// Seri equity untuk chart drawdown
+model EquityPoint {
+  id      BigInt  @id @default(autoincrement()) @db.UnsignedBigInt
+  alias   String @db.VarChar(100)
+  t       DateTime
+  balance Decimal @db.Decimal(14, 2)
+  equity  Decimal @db.Decimal(14, 2)
+
+  @@index([alias, t])
+  @@map("equity_points")
+}
+
+// API keys (hash sha256) untuk ingest EA
+model ApiKey {
+  id        Int      @id @default(autoincrement())
+  label     String   @db.VarChar(100)
+  keyHash   String   @unique @db.VarChar(64)
+  createdAt DateTime @default(now())
+  revoked   Boolean  @default(false)
+
+  @@map("api_keys")
+}
+
+// Settings aplikasi
+model Setting {
+  key   String @id @db.VarChar(100)
+  value String @db.VarChar(255)
+
+  @@map("settings")
+}
