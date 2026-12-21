@@ -5,7 +5,7 @@ import {
 } from '../services/trades.service.js';
 
 export const getTradesList = async (req, res) => {
-  const alias = req.query.alias || 'default';
+  const alias = req.user.alias;
   const year = parseInt(req.query.year);
   const month = parseInt(req.query.month);
 
@@ -23,7 +23,7 @@ export const getTradesList = async (req, res) => {
 };
 
 export const getTradesAll = async (req, res) => {
-  const alias = req.query.alias || 'default';
+  const alias = req.user.alias;
   try {
     const rows = await listAllTrades(alias);
     return res.json(rows);
@@ -34,7 +34,7 @@ export const getTradesAll = async (req, res) => {
 };
 
 export const getTradesMonthly = async (req, res) => {
-  const alias = req.query.alias || 'default';
+  const alias = req.user.alias;
   const year = parseInt(req.query.year);
   const month = parseInt(req.query.month);
 

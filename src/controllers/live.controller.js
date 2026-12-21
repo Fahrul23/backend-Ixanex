@@ -8,7 +8,7 @@ import {
 import { hub } from '../sse/hub.js';
 
 export const getLiveSnapshot = async (req, res) => {
-  const alias = req.query.alias || 'default';
+  const alias = req.user.alias;
   try {
     const snap = await getSnapshot(alias);
     if (!snap) {
@@ -23,7 +23,7 @@ export const getLiveSnapshot = async (req, res) => {
 
 export const streamLive = async (req, res) => {
   const clientId = randomUUID();
-  const alias    = req.query.alias || 'default';
+  const alias    = req.user.alias;
 
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');

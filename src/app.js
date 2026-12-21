@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { rateLimit } from 'express-rate-limit';
 
 import errorHandler from './middleware/errorHandler.js';
+import authRoutes from './routes/auth.routes.js';
 import ingestRoutes from './routes/ingest.routes.js';
 import liveRoutes from './routes/live.routes.js';
 import tradesRoutes from './routes/trades.routes.js';
@@ -35,6 +36,7 @@ app.get('/healthz', (_req, res) => {
   res.json({ ok: true, ts: new Date().toISOString() });
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/ingest', ingestLimiter, ingestRoutes);
 app.use('/api/live', liveRoutes);
 app.use('/api/trades', tradesRoutes);

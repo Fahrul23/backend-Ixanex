@@ -4,6 +4,7 @@ import {
   getTradesAll,
   getTradesMonthly,
 } from '../controllers/trades.controller.js';
+import { jwtAuth } from '../middleware/jwtAuth.js';
 
 const router = express.Router();
 
@@ -12,8 +13,8 @@ const router = express.Router();
  * GET /api/trades/all    — semua trade (digunakan Analytics & Journal)
  * GET /api/trades/monthly — statistik bulanan agregasi
  */
-router.get('/list', getTradesList);
-router.get('/all', getTradesAll);
-router.get('/monthly', getTradesMonthly);
+router.get('/list', jwtAuth, getTradesList);
+router.get('/all', jwtAuth, getTradesAll);
+router.get('/monthly', jwtAuth, getTradesMonthly);
 
 export default router;
