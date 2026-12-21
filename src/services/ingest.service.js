@@ -126,7 +126,7 @@ export const saveSnapshot = async (data) => {
     })),
     received_at: serverTime.toISOString(),
     status: 'LIVE',
-  });
+  }, alias); // broadcast hanya ke client yang mendengarkan alias ini
 
   return { ignored: false };
 };
@@ -188,7 +188,7 @@ export const saveTrades = async (alias, trades) => {
         pips,
         r_multiple: rMultiple,
         session,
-      });
+      }, alias); // broadcast hanya ke client yang mendengarkan alias ini
     }
   });
 

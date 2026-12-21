@@ -23,22 +23,22 @@ export const getLiveSnapshot = async (req, res) => {
 
 export const streamLive = async (req, res) => {
   const clientId = randomUUID();
+  const alias    = req.query.alias || 'default';
 
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
-  res.setHeader('X-Accel-Buffering', 'no');
+  res.setHeader('X-Accel-Buffering', 'no');  // matikan buffering Nginx/Railway
   res.flushHeaders();
 
-  hub.add(clientId, res);
+  hub.add(clientId, res, alias);
 
-  // Snapshot awal untuk client baru
+  // ── Kirim snapshot awal segera setelah client konek ──────────────
   try {
-    const snap = await getSnapshot(req.query.alias || 'default');
+    const snap = await getSnapshot(alias);
     if (snap) {
-      const payload = buildLivePayload(snap);
-      const { status, received_at, account, guards, market, positions } = payload;
-      const spread = { ...snap.payload, positions, status, received_at };
+      const payload  = buildLivePayload(snap);
+      const spread   = { ...snap.payload, ...payload };
       res.write(`event: snapshot\ndata: ${JSON.stringify(spread)}\n\n`);
     } else {
       res.write(`event: status\ndata: ${JSON.stringify({ status: 'OFFLINE' })}\n\n`);
@@ -47,16 +47,29 @@ export const streamLive = async (req, res) => {
     res.write(`event: status\ndata: ${JSON.stringify({ status: 'OFFLINE' })}\n\n`);
   }
 
-  // Heartbeat tiap 10 detik
+  // ── Heartbeat setiap 20 detik ─────────────────────────────────────
+  // Kirim dua hal:
+  // 1. SSE comment ": ping" — mencegah Railway/proxy memutus koneksi idle
+  // 2. Event "status" dengan snapshot terbaru untuk alias ini
   const heartbeat = setInterval(async () => {
     try {
-      const receivedAt = await getLatestReceivedAt();
-      const status = getConnectionStatus(receivedAt);
-      res.write(`event: status\ndata: ${JSON.stringify({ status, ts: new Date().toISOString() })}\n\n`);
+      // 1. Comment SSE — tidak diproses browser tapi mencegah inactivity timeout
+      res.write(': ping\n\n');
+
+      // 2. Kirim snapshot terbaru alias ini supaya frontend selalu update
+      const snap = await getSnapshot(alias);
+      if (snap) {
+        const payload = buildLivePayload(snap);
+        const spread  = { ...snap.payload, ...payload };
+        res.write(`event: snapshot\ndata: ${JSON.stringify(spread)}\n\n`);
+      } else {
+        const status = getConnectionStatus(null);
+        res.write(`event: status\ndata: ${JSON.stringify({ status, ts: new Date().toISOString() })}\n\n`);
+      }
     } catch {
-      // abaikan error heartbeat
+      // abaikan error heartbeat — jangan putuskan koneksi
     }
-  }, 10_000);
+  }, 20_000);
 
   req.on('close', () => {
     clearInterval(heartbeat);
