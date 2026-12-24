@@ -14,6 +14,8 @@ const MODULES = [
   { magic: 99301,  name: 'ASB',     color: '#F97316' },
   { magic: 770055, name: 'DNV3',    color: '#06B6D4' },
   { magic: 720001, name: 'ORB_XAU', color: '#34D399' },
+  { magic: 99401,  name: 'GOTOBI',  color: '#A78BFA' },
+  { magic: 99999,  name: 'TEST',    color: '#94A3B8' },
 ];
 
 const SETTINGS = [
